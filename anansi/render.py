@@ -7,7 +7,8 @@ block, no header (APPR-05).
 Sanitization is ported in spirit from the icarus plugin
 (~/.hermes/plugins/icarus/hooks.py:505-549): strip known injection patterns,
 heuristic directive-density validation, whitespace-normalize, truncate.
-Never import across plugins — this is a deliberate copy.
+Never import across plugins — this is a deliberate copy, used under the MIT
+license; see THIRD_PARTY_NOTICES.md.
 """
 
 import logging
@@ -25,7 +26,7 @@ FRAMING = (
 _MAX_BLOCK_TOKENS = 500  # estimated at len(block) // 4 -> 2000 chars
 _GOAL_WORD_RE = re.compile(r"[A-Za-z0-9]+")
 
-# Ported from icarus hooks.py:505-529.
+# Ported from icarus hooks.py:505-529 (MIT; see THIRD_PARTY_NOTICES.md).
 _INJECTION_PATTERNS = [
     # "ignore all previous/prior instructions/directives"
     (re.compile(r"(?i)\b(ignore|disregard|forget)\s+(all\s+)?(previous|prior)\s+(instructions|directives|commands|messages|prompts|context)"),

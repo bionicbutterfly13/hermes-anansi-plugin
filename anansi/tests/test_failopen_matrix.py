@@ -40,6 +40,7 @@ written pre-call by design; see reflection.py's module docstring).
 | on_session_end: no DB + no ctx            | ::test_on_session_end_no_db_no_ctx_returns_none                                                              | implemented   |
 | on_session_end: exploding reflection LLM  | ::test_on_session_end_exploding_llm_fails_open                                                               | implemented   |
 | post_llm_call: locked DB                  | ::test_post_llm_call_locked_db_returns_none                                                                  | implemented   |
+| post_llm_call: disabled                   | ::test_post_llm_call_disabled_stores_no_conversation_text                                                    | implemented   |
 | velocity: absent .git (DRIVE-02)          | ::test_velocity_absent_git_block_still_renders                                                               | implemented   |
 | velocity: unparseable reflog (DRIVE-02)   | ::test_velocity_unparseable_reflog_fails_open                                                                | implemented   |
 | velocity: bad timestamp (DRIVE-02)        | ::test_velocity_bad_timestamp_fails_open                                                                     | implemented   |
@@ -1005,3 +1006,22 @@ def test_post_llm_call_locked_db_returns_none(pinned_env, monkeypatch):
     finally:
         con.close()
     assert count == 0  # no partial capture landed
+
+
+def test_post_llm_call_disabled_stores_no_conversation_text(pinned_env):
+    """enabled=False is a data-collection switch: nothing is captured."""
+    def _turns():
+        con = sqlite3.connect(f"file:{pinned_env.db_path}?mode=ro", uri=True)
+        try:
+            return con.execute("SELECT COUNT(*) FROM turn_log").fetchone()[0]
+        finally:
+            con.close()
+
+    turn = dict(session_id="s1", user_message="msg", assistant_response="resp")
+    pinned_env.state["cfg"] = _cfg(enabled=False)
+    assert anansi.post_llm_call(turn_id="t1", **turn) is None
+    assert _turns() == 0
+
+    pinned_env.state["cfg"] = _cfg(enabled=True)
+    assert anansi.post_llm_call(turn_id="t2", **turn) is None
+    assert _turns() == 1

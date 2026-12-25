@@ -10,6 +10,7 @@ processes serve many sessions — PITFALLS G6).
 Plugin-own keys (read from the entry dict):
     enabled               bool, default True   — kill switch (APPR-07);
                           also gates reflection (checked in maybe_reflect)
+                          and turn capture (checked in post_llm_call)
     confidence_threshold  float, clamped [0,1], default 0.6 (APPR-03)
     deadline_seconds      float, clamped [0.5, 10.0], default 8.0 (R1)
                           Maximum seconds spent waiting for the appraisal

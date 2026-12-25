@@ -182,9 +182,9 @@ Use the two precedence resolutions in `.planning/INGEST-CONFLICTS.md` when plann
 
 ### Learning Partner — `/agentic-learning`
 
-The `agentic-learning` skill is installed at `/Users/manisaintvictor/.claude/skills/agentic-learning/SKILL.md`. When a workflow checkpoint or the user mentions `/agentic-learning <action>` or asks you to use the agentic-learning skill:
+The `agentic-learning` skill is installed at `~/.claude/skills/agentic-learning/SKILL.md`. When a workflow checkpoint or the user mentions `/agentic-learning <action>` or asks you to use the agentic-learning skill:
 
-1. Use the `agentic-learning` skill (invoke via the Skill tool or `/agentic-learning` slash command, or read `/Users/manisaintvictor/.claude/skills/agentic-learning/SKILL.md`)
+1. Use the `agentic-learning` skill (invoke via the Skill tool or `/agentic-learning` slash command, or read `~/.claude/skills/agentic-learning/SKILL.md`)
 2. Find the section for the requested action (e.g. `either-or`, `brainstorm`, `reflect`, `quiz`, etc.)
 3. Execute those instructions directly in this conversation
 
@@ -194,9 +194,9 @@ Available actions: `learn`, `quiz`, `reflect`, `space`, `brainstorm`, `explain-f
 
 ### Design System — `/impeccable`
 
-The `impeccable` skill is installed at `/Users/manisaintvictor/.claude/skills/impeccable/SKILL.md`. When a workflow checkpoint or the user mentions `/impeccable <action>` or asks you to use the impeccable skill:
+The `impeccable` skill is installed at `~/.claude/skills/impeccable/SKILL.md`. When a workflow checkpoint or the user mentions `/impeccable <action>` or asks you to use the impeccable skill:
 
-1. Use the `impeccable` skill (invoke via the Skill tool or `/impeccable` slash command, or read `/Users/manisaintvictor/.claude/skills/impeccable/SKILL.md`)
+1. Use the `impeccable` skill (invoke via the Skill tool or `/impeccable` slash command, or read `~/.claude/skills/impeccable/SKILL.md`)
 2. Find the section for the requested action (e.g. `audit`, `critique`, `polish`, etc.)
 3. Execute those instructions directly in this conversation
 

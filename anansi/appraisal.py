@@ -36,7 +36,8 @@ from typing import Optional
 
 logger = logging.getLogger("hermes.plugins.anansi.appraisal")
 
-# Written fresh (APPR-02): observation-only identity, noun fields only.
+# Written for this plugin (APPR-02), with opening phrases adapted from the Hexis
+# observer prompt (MIT; see THIRD_PARTY_NOTICES.md). Noun fields only.
 # NO dopamine, NO goals, NO emotional-state block, NO suggested actions.
 APPRAISAL_PROMPT = """You are a subconscious pattern-recognition layer running \
 beneath a conversational agent. You notice and surface. You do not act or decide.
@@ -605,7 +606,8 @@ def parse_signals(doc, threshold) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Throttle gates (APPR-08) — ported in spirit from icarus hooks.py:185-202
+# Throttle gates (APPR-08) — ported from icarus hooks.py:185-202
+# (MIT; see THIRD_PARTY_NOTICES.md)
 # ---------------------------------------------------------------------------
 
 _SOCIAL_CLOSERS = frozenset({
