@@ -8,12 +8,16 @@ turns, a separate reflection pass updates local state for future conversations.
 The current implementation provides advisory context to Hermes. It does not
 execute tools, complete goals, run scheduled jobs or send proactive messages.
 
-**Status: experimental; Phase 8 is merged.** The implementation described here is
-on `main` at `d46e489`, verified against the repository on September 11, 2026.
-Phase 8 repaired priority preservation, persisted support settings, activity
-grounding and configuration diagnostics. Its verification records cover 25
-behaviors, and the post-merge offline suite passed 199 tests. Live-provider
-usefulness and current-host compatibility remain unverified.
+**Status: experimental.** On December 25, 2026 the plugin loaded and completed
+appraisal, capture and reflection in Hermes 0.16.0, 0.19.0 and 1.0.6 (commit
+`000940c`), using a stand-in model server. Its usefulness with a real model
+provider has not been measured.
+
+**Before you install:** Anansi makes an extra model call before most replies and
+can delay each one by up to about eight seconds, or longer at the start of a
+session. It sends recent conversation to
+the model provider Hermes is configured to use, and it stores conversation
+excerpts on disk. See [Data and privacy](#data-and-privacy).
 
 The practical aim is continuity: give Hermes access to concerns and goals from
 earlier conversations, surface relevant conflicts, and keep an explicitly flagged
@@ -146,10 +150,9 @@ Live-provider evidence remains explicitly **UNRUN**.
 
 ## Installation and configuration
 
-Anansi is a standalone Python plugin. It was developed against a Hermes 0.16.0
-plugin surface exposing `ctx.llm.complete_structured` and four lifecycle hooks.
-Compatibility with current upstream Hermes has not been reverified. The plugin
-declares no additional pip dependencies.
+Anansi is a standalone Python plugin for Hermes Agent 0.16.0 or later. It needs
+`ctx.llm.complete_structured` and four lifecycle hooks, and declares no additional
+pip dependencies. The tested versions are listed under Status above.
 
 From the repository root, with `HERMES_HOME` set to the intended Hermes profile
 directory and no existing `plugins/anansi` entry:
@@ -200,15 +203,30 @@ documented here.
 
 ## Data and privacy
 
-State is stored at `$HERMES_HOME/anansi/state.db`. Captured turns can contain up to
-2,000 characters each of user and assistant text. Appraisal and reflection send
-message/history/state excerpts through the configured host LLM, so local database
-storage does not imply local-only processing.
+**What it stores.** `$HERMES_HOME/anansi/state.db` holds up to 500 recent turns, with
+up to 2,000 characters each of user and assistant text, plus the concerns,
+contradictions and scores derived from them. The text is not encrypted. On macOS
+and Linux the directory and database are readable only by your user account.
+Anything you type into a conversation, including a password, can be stored.
 
-Setting `enabled: false` suppresses appraisal and reflection, but the current
-post-turn hook still captures excerpts. It is not a complete data-collection
-switch. The plugin's optional `ANANSI_DEBUG_DUMP` also writes rendered blocks to
-the supplied path when enabled.
+**What it sends.** Appraisal and reflection send message, history and state excerpts
+through the model Hermes is configured to use. The plugin opens no network
+connections of its own.
+
+**What it reads.** To estimate goal activity, it reads the Git log of the repository
+you run Hermes in and checks file modification times. It runs no commands or tools.
+
+**Who shares it.** One database serves the whole Hermes profile and does not separate
+senders. In a profile that several people message, text from one person can
+influence context added to another's conversation. Use it only in single-user profiles.
+
+**How to stop it.** `enabled: false` stops appraisal, reflection and capture; only
+telemetry rows are still written. `reflection_enabled: false` stops reflection but
+not capture. To delete everything stored, stop Hermes and remove
+`$HERMES_HOME/anansi/`.
+
+The optional `ANANSI_DEBUG_DUMP` environment variable also appends rendered blocks to
+the path you give it.
 
 ## Development and verification
 
@@ -221,12 +239,17 @@ The canonical runner uses the Hermes virtualenv's Python and, when needed, stage
 pytest under this repository's `.devtools/` directory without installing it into
 the host virtualenv. The suite uses fake LLM responses and temporary databases.
 
-The September 11, 2026 post-merge run at `d46e489` passed **199 tests**. Phase 8
-verification covered migration preservation, transient locks, support settings,
+Without that virtualenv layout, use any Python environment that has
+`hermes-agent`, `pytest` and `pyyaml` installed:
+
+```sh
+python -m pytest anansi/tests
+```
+
+The suite covers migration preservation, transient locks, support settings,
 priority retention, pressure ordering, fresh activity, diagnostic redaction and
-the offline provider boundary. This is offline implementation evidence; it does
-not establish live-provider quality, user outcomes or current upstream
-compatibility.
+the offline provider boundary. It does not establish live-provider quality or
+user outcomes.
 
 Live-provider diagnostic scripts are in [`scripts/`](scripts/). They require a
 configured host and provider access, and their output needs inspection because
@@ -242,3 +265,8 @@ their exit codes alone are not a complete verification gate.
 | [`anansi/config.py`](anansi/config.py) | Host configuration and defaults |
 | [`anansi/tests/`](anansi/tests/) | Offline regression suite |
 | [`.planning/`](.planning/) | Design decisions and implementation history |
+
+## Credits
+
+Anansi adapts code from the Icarus plugin and memory-os, and ideas from Hexis. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

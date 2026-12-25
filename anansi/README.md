@@ -98,7 +98,7 @@ back to the default.
 plugins:
   entries:
     anansi:
-      enabled: true                  # kill switch — false disables appraisal AND reflection
+      enabled: true                  # kill switch — false disables appraisal, reflection AND turn capture
       confidence_threshold: 0.6      # float, clamped [0.0, 1.0] — signals below it are dropped
       deadline_seconds: 8.0          # float, clamped [0.5, 10.0] — appraisal wall-clock bound
       history_chars: 4000            # int, >= 0 — conversation-history budget in the prompt
@@ -118,7 +118,7 @@ plugins:
 Notes:
 
 - `enabled: false` is the kill switch — the plugin records a `skipped:disabled`
-  telemetry row and injects nothing.
+  telemetry row, injects nothing and stores no conversation text.
 
 ### Drive containment controls (Phase 7, DRIVE-06)
 
@@ -229,7 +229,8 @@ host-mediated LLM calls. Tables are capped (`concerns` 20, `contradictions` 50,
 (half-life 7 idle days; entries below 0.1 effective weight are excluded from snapshots
 and pruned during reflection). `turn_log` keeps short excerpts of user messages and
 assistant responses; the plugin's own sentinel lines are stripped before storage so
-rendered blocks never feed back into reflection.
+rendered blocks never feed back into reflection. The state directory and database are
+owner-only on macOS and Linux, and are not encrypted.
 
 The appraisal pre-phase never writes state — it reads a read-only snapshot. Belief-state
 writes (affect, concerns, contradictions, trust scores, watermark) happen only inside

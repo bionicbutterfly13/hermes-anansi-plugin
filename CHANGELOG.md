@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-25 - Public release preparation
+
+### Fixes
+
+- `enabled: false` still stored conversation excerpts. The root cause was that
+  only `pre_llm_call` and `maybe_reflect` read the switch; `post_llm_call` never
+  did. It now returns before capture.
+- `state.db` was created with the process umask, commonly readable by every local
+  account, although it holds conversation text. The state directory is now 0700
+  and the database and its WAL sidecars 0600. Existing installs are tightened at
+  the next session start.
+
+- The test runner now also stages PyYAML. Hermes 1.0.6 no longer installs it, so
+  the suite failed at collection there.
+
+### Documentation
+
+- Added third-party notices for code adapted from Icarus and memory-os and prompt
+  phrases adapted from Hexis.
+- Rewrote the README's status, compatibility and privacy sections, including the
+  shared-profile limitation.
+- Withheld three planning notes that described a private machine and its accounts.
+
+### Learnings
+
+- A kill switch has to be tested at every hook that has an effect, not only at the
+  hook that injects.
+
 ## 2026-09-24 - Goal momentum follows linked Git worktrees
 
 ### Fixes

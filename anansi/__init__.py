@@ -325,11 +325,14 @@ def post_llm_call(session_id="", task_id="", turn_id="", user_message="",
     post_llm_call is the only hook carrying the assistant response (the
     host's on_session_end has no transcript — turn_finalizer.py:294/:415);
     it fires once per turn, only `if final_response and not interrupted`.
-    Returns None always.
+    Returns None always. The kill switch covers capture too: enabled=False
+    stores no conversation text.
     """
     logger.debug("anansi post_llm_call fired (session_id=%s)", session_id)
-    from . import reflection  # lazy
+    from . import config, reflection  # lazy
 
+    if not config.get_cfg().get("enabled", True):
+        return None
     reflection.record_turn(
         session_id=session_id,
         turn_id=turn_id,

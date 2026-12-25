@@ -142,6 +142,23 @@ def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _restrict_permissions(path, private_dir=False) -> None:
+    """Make the DB (and WAL/SHM sidecars) owner-only: it holds conversation
+    excerpts. ``private_dir`` also restricts the parent, and is set only for
+    the plugin's own state dir, never for a caller-supplied path. SQLite gives
+    new sidecars the DB file's mode. Best effort; never raises.
+    """
+    targets = [(Path(str(path) + suffix), 0o600) for suffix in ("", "-wal", "-shm")]
+    if private_dir:
+        targets.append((Path(path).parent, 0o700))
+    for target, mode in targets:
+        try:
+            if target.exists():
+                os.chmod(target, mode)
+        except OSError:
+            logger.debug("anansi could not restrict %s", target, exc_info=True)
+
+
 def _quarantine(db_path) -> None:
     """Move a structurally-broken DB (and WAL/SHM sidecars) out of the way.
 
@@ -220,6 +237,8 @@ def _create_fresh(path: Path) -> bool:
     """Create a new DB with the locked schema. WAL is set here (persistent)."""
     conn = None
     try:
+        # Create the file owner-only before SQLite writes anything to it.
+        os.close(os.open(str(path), os.O_CREAT | os.O_RDWR, 0o600))
         conn = sqlite3.connect(str(path))
         conn.execute("PRAGMA busy_timeout=%d" % _DEFAULT_BUSY_TIMEOUT_MS)
         conn.execute("PRAGMA journal_mode=WAL")
@@ -301,6 +320,7 @@ def ensure_db(db_path=None) -> bool:
     try:
         path = Path(db_path) if db_path is not None else get_db_path()
         path.parent.mkdir(parents=True, exist_ok=True)
+        _restrict_permissions(path, private_dir=db_path is None)
         if path.exists():
             if _verify_structure(path):
                 return True

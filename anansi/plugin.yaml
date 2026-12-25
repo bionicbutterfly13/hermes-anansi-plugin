@@ -1,6 +1,6 @@
 name: anansi
 version: 0.1.0
-description: Metacognitive appraisal plugin — observational per-turn appraisal with zero autonomy. Phase 3 adds the reflection pass (turn capture + debounced cross-session consolidation).
+description: Metacognitive appraisal for Hermes. Runs one extra LLM call before eligible turns, adds advisory context to the message, and keeps short conversation excerpts in a local SQLite file. Never runs tools.
 author: Dr. Mani Saint-Victor
 kind: standalone
 provides_hooks:

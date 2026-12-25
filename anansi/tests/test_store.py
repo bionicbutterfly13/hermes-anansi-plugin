@@ -5,8 +5,12 @@ Direct sqlite3 use here is test instrumentation only; plugin code goes
 through store.py exclusively.
 """
 
+import os
 import sqlite3
+import stat
 import time
+
+import pytest
 
 from anansi import store
 
@@ -255,3 +259,39 @@ def test_apply_deltas_unknown_keys_ignored(tmp_path):
     assert after == before
     assert after["concerns"] == []
     assert after["turn_log_count"] == 0
+
+
+def _mode(path):
+    return stat.S_IMODE(os.stat(path).st_mode)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX permission bits")
+def test_state_files_are_owner_only(tmp_path, monkeypatch):
+    db = tmp_path / "anansi" / "state.db"
+    monkeypatch.setattr(store, "get_db_path", lambda: db)
+    old_umask = os.umask(0o022)
+    try:
+        assert store.ensure_db() is True
+        # A WAL sidecar exists while a connection is open.
+        holder = sqlite3.connect(str(db))
+        try:
+            holder.execute("SELECT COUNT(*) FROM turn_log").fetchone()
+            assert store.apply_deltas({"turn_log_add": [{"user_excerpt": "x"}]})
+            assert _mode(str(db) + "-wal") == 0o600
+        finally:
+            holder.close()
+    finally:
+        os.umask(old_umask)
+    assert _mode(db) == 0o600
+    assert _mode(db.parent) == 0o700
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX permission bits")
+def test_existing_state_is_tightened_but_custom_parent_is_not(tmp_path):
+    db = tmp_path / "state.db"
+    assert store.ensure_db(db) is True
+    os.chmod(db, 0o644)
+    os.chmod(tmp_path, 0o755)
+    assert store.ensure_db(db) is True
+    assert _mode(db) == 0o600
+    assert _mode(tmp_path) == 0o755

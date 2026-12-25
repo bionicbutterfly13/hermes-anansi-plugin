@@ -21,9 +21,9 @@ if [ ! -x "$VENV_PY" ]; then
     exit 1
 fi
 
-if ! PYTHONPATH="$STAGE" "$VENV_PY" -c "import pytest" >/dev/null 2>&1; then
-    echo "staging pytest into $STAGE (one-time; the hermes venv is NOT modified)" >&2
-    uv pip install --python "$VENV_PY" --target "$STAGE" pytest
+if ! PYTHONPATH="$STAGE" "$VENV_PY" -c "import pytest, yaml" >/dev/null 2>&1; then
+    echo "staging pytest and pyyaml into $STAGE (one-time; the hermes venv is NOT modified)" >&2
+    uv pip install --python "$VENV_PY" --target "$STAGE" pytest pyyaml
 fi
 
 if [ "$#" -eq 0 ]; then
